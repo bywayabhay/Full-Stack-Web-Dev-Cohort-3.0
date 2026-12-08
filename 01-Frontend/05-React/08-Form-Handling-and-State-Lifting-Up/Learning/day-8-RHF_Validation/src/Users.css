@@ -1,0 +1,124 @@
+.users-view {
+  --ink: #2d241d;
+  --paper: #fffdf7;
+  --accent: #ffe184;
+
+  max-width: 48rem;
+  margin: clamp(1.5rem, 5vw, 3rem) auto;
+  padding: clamp(0.875rem, 4vw, 2rem);
+  border: 2px solid var(--ink);
+  border-radius: 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 4px 5px 0 var(--ink);
+}
+
+.users-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.users-header h1 {
+  font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.users-header button {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.625rem;
+  background: var(--accent);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.users-header button:hover {
+  background: #ffedb3;
+}
+
+.users-header button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.users-view :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.users-table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  border-collapse: separate;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 0.875rem;
+  background: white;
+  font-size: 0.875rem;
+}
+
+.users-table th,
+.users-table td {
+  padding: 0.75rem clamp(0.5rem, 3vw, 1rem);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.users-table thead {
+  background: var(--accent);
+}
+
+.users-table thead th {
+  border-bottom: 2px solid var(--ink);
+  font-weight: 750;
+}
+
+.users-table thead th:first-child {
+  width: 44%;
+}
+
+.users-table tbody tr + tr :is(th, td) {
+  border-top: 1px solid #e8dfce;
+}
+
+.user-name {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 700;
+}
+
+.user-name img {
+  flex: none;
+  width: clamp(1.625rem, 6vw, 2.75rem);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  border-radius: 35%;
+  background: #fff1bf;
+}
+
+.users-table a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.users-table a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.users-table .users-empty {
+  padding: 1.5rem 1rem;
+  color: #5e5144;
+  text-align: center;
+}

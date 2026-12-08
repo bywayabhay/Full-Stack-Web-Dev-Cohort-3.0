@@ -1,0 +1,69 @@
+.login-form {
+  display: grid;
+  width: min(100%, 26rem);
+  margin: clamp(2rem, 12vh, 7rem) auto 0;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 8%);
+}
+
+.login-form h1 {
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.login-form label {
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.login-form input {
+  min-width: 0;
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.625rem;
+  background: #f8fafc;
+}
+
+.login-form button[type="submit"] {
+  margin-top: 0.25rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.625rem;
+  background: #4f46e5;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-form button[type="submit"]:hover {
+  background: #4338ca;
+}
+
+.login-form :is(input, button):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 3px;
+}
+
+.login-form-register {
+  margin-top: 1.25rem;
+  color: #475569;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.login-form-register button {
+  color: #4338ca;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-form-register button:hover {
+  text-decoration: underline;
+}
