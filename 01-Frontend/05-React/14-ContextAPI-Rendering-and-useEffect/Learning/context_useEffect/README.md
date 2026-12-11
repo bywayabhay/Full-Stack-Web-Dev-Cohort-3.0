@@ -1,6 +1,6 @@
 # React learning notes: Context, rendering, and useEffect
 
-This project explores how React starts an app, renders function components, shares state through Context, and runs effects. The **+** button updates a counter, and the **Toggle** button changes a boolean. The browser console shows which effects run after each update.
+This project explores how React starts an app, renders function components, shares state through Context, and runs effects. The **+** button updates a counter, and the page switch alternates between **Home** and **About**. The browser console shows which effects run after each update.
 
 ## 1. Run the project
 
@@ -17,7 +17,7 @@ Open the local address Vite prints. Run `npm run build` to produce a production 
 | --- | --- |
 | [index.html](index.html) | Defines the root DOM element and loads the JavaScript entry point. |
 | [src/main.jsx](src/main.jsx) | Imports the stylesheet and tells React to render `<App />` into the root element. |
-| [src/App.jsx](src/App.jsx) | Defines the counter, toggle, effects, styles, and lifecycle diagram. |
+| [src/App.jsx](src/App.jsx) | Defines the counter, page switch, and effects. |
 | [src/context/MyContext.jsx](src/context/MyContext.jsx) | Defines the context and a provider with its own counter state for the Context exercise. |
 | [src/components](src/components) | Contains the `Home`, `About`, and `Contact` function components used to observe rendering. |
 | [vite.config.js](vite.config.js) | Registers the React and Tailwind CSS plugins. |
@@ -33,12 +33,11 @@ index.html
               └── App
                     ├── Heading with count
                     ├── + button
-                    ├── Toggle button and On/Off status
-                    ├── Home when the toggle is On
-                    └── Contact
+                    ├── Page switch
+                    └── Home or About
 ```
 
-A function component returns JSX that describes the UI. React treats capitalized tags like `<Contact />` as components and lowercase tags like `<button>` as browser elements. Use braces to embed JavaScript expressions in JSX, such as `{count}` in the heading or `{handleClick}` for an event handler. JSX comments use `{/* ... */}`. In the current entry point, `App` renders directly. The nested provider and `About` are commented out. `Home` renders conditionally.
+A function component returns JSX that describes the UI. React treats capitalized tags like `<Contact />` as components and lowercase tags like `<button>` as browser elements. Use braces to embed JavaScript expressions in JSX, such as `{count}` in the heading or `{handleClick}` for an event handler. JSX comments use `{/* ... */}`. In the current entry point, `App` renders directly. `App` switches between `Home` and `About`.
 
 Props pass values from a parent to a child. The `children` prop contains whatever JSX is placed between a component's opening and closing tags. The Context provider uses this prop to wrap the components that should receive its value.
 
@@ -105,8 +104,25 @@ UNMOUNT
 
 - **Render** means React calls a component to calculate JSX. Keep the calculation pure. React can call the function again without changing the DOM.
 - **Commit** means React applies the changes required to make the DOM match the rendered UI. A counter update can change the heading text while keeping the same button element.
-- **Unmount** happens when React removes the component from the tree. If it mounts again, its local counter starts at zero and its mount effect runs again.
-- A log in a component body records a render attempt. A log inside an effect shows that React reached effect setup after a commit. The logs in `Home`, `About`, `Contact`, and the provider are in their function bodies.
+- **Unmount** happens when React removes a component from the tree. If that component mounts again, its own state initializes again and its mount effect runs again. Switching pages unmounts `Home` or `About`. The counter stays in `App`, which remains mounted.
+- A log in a component body records a render attempt. A log inside effect setup shows that React reached setup after a commit. `Home` logs in its function body, `App` logs from its effects, and `About` logs from the interval callback.
+
+### From the boolean toggle to Home and About
+
+The first toggle exercise used `isOn` and `useEffect(..., [isOn])`. Turning it on rendered `Home` conditionally. The same idea now switches between two components:
+
+```jsx
+const [showAbout, setShowAbout] = useState(false);
+const page = showAbout ? "About" : "Home";
+
+// The button flips the current boolean.
+const switchPage = () => setShowAbout((previous) => !previous);
+
+// In the returned JSX
+{showAbout ? <About /> : <Home />}
+```
+
+The click handler updates state. React renders the selected component, unmounts the previous one, and then runs the effects scheduled by that commit. The derived `page` value comes from `showAbout`, so it needs no separate state.
 
 ## 6. useEffect, dependencies, and cleanup
 
@@ -114,7 +130,7 @@ The first argument to `useEffect` is the setup function. The optional second arg
 
 ```jsx
 useEffect(() => {
-  console.log("App mounted. Running useEffect.");
+  console.log("App mounted.");
 }, []);
 ```
 
@@ -122,52 +138,46 @@ useEffect(() => {
 | --- | --- |
 | `useEffect(setup)` | After every commit of this component. |
 | `useEffect(setup, [])` | Once per mount in normal production behavior. Subsequent renders leave this effect alone. |
-| `useEffect(setup, [isOn])` | After mount and after commits where the toggle state changed. |
+| `useEffect(setup, [page])` | After mount and after commits where the selected page changed. |
 
 When an effect reads reactive values such as props or state, include those dependencies. React compares each dependency with its previous value using `Object.is`. Call hooks at the top level of the component so React can match calls across renders.
 
 ### Once per mount and when a dependency changes
 
-- **`[]` means there are no dependencies.** React runs setup after the component first mounts. The component can still render again when state changes. In this app, clicking **+** updates the heading and clicking **Toggle** updates the status, while the mount-only effect stays quiet. If the component is unmounted and mounted again, setup runs for that new mount. Development Strict Mode can also run an extra setup and cleanup cycle.
-- **`[isOn]` means the effect depends on `isOn`.** Setup runs after the initial mount, even though `isOn` starts at `false`. On later commits, React reruns setup when `isOn` changes from `false` to `true` or back. If only `count` changes, React still renders the updated counter and skips this effect because `isOn` stayed the same.
+- **`[]` means there are no dependencies.** React runs setup after the component first mounts. The component can still render again when state changes. In this app, clicking **+** updates the heading and switching pages updates the content, while the mount-only effect stays quiet. If the component is unmounted and mounted again, setup runs for that new mount. Development Strict Mode can also run an extra setup and cleanup cycle.
+- **`[page]` means the effect depends on the selected page.** Setup runs after the initial mount and after a commit where `page` changes between `"Home"` and `"About"`. Clicking **+** re-renders the counter while leaving the page dependency unchanged.
 
 The sequence is **state update → component render → commit → effect setup if scheduled**. The dependency array controls the last step.
 
-### Watch a dependency change with the toggle
-
 ```jsx
-const [isOn, setIsOn] = useState(false);
-
 useEffect(() => {
-  console.log(`[isOn] effect: toggle is ${isOn ? "on" : "off"}.`);
-}, [isOn]);
-
-// The Toggle button calls this on click.
-onClick={() => setIsOn((previousIsOn) => !previousIsOn)}
+  console.log(`[page] effect: ${page}`);
+}, [page]);
 ```
 
-`[isOn]` tells React to compare the current boolean with the value from the previous commit. React runs setup at mount with the initial value `false`. After that, both buttons trigger a render, but only **Toggle** changes the value this effect watches.
+### Memory leaks and the cleanup function
 
-The same state also controls conditional rendering through `{isOn && <Home />}`. When you turn the toggle On, the state update causes React to call `App` again. This time its JSX includes `Home`, so React calls `Home` and you see `Home rendering...` in the console. React adds **Home** to the page during the commit, then runs the `[isOn]` effect. Turning the toggle Off removes **Home**.
-
-```text
-Mount        → isOn = false       → [] logs, [isOn] logs "off"
-Click +      → count goes up      → neither effect logs again
-Click Toggle → false becomes true → Home renders and mounts → [isOn] logs "on"
-Click Toggle → true becomes false → Home unmounts           → [isOn] logs "off"
-```
-
-Effects can synchronize a component with an external system, such as a timer or browser event. Setup can return a cleanup function. React runs the previous cleanup before rerunning setup with changed dependencies, and runs the last cleanup on unmount. This separate example pairs a timer with its cleanup:
+`App` uses `showAbout` to render one page at a time. The effect in [About.jsx](src/components/About.jsx) starts an interval on mount and returns a cleanup function. React calls that function when you switch to Home and About unmounts.
 
 ```jsx
 useEffect(() => {
   const intervalId = setInterval(() => {
-    console.log("Timer tick");
+    console.log(`About timer #${intervalId} tick.`);
   }, 1000);
 
   return () => clearInterval(intervalId);
 }, []);
 ```
+
+```text
+Home → Switch to About → About mounts → interval logs once per second
+About → Switch to Home → About unmounts → cleanup clears the interval
+Home → Switch to About → fresh About instance → new interval starts
+```
+
+A memory leak occurs when the app keeps resources alive after it has finished using them. An active browser timer retains its callback and any values the callback captures. In the leak exercise, temporarily commenting out the return line made the old timer ID keep logging after switching to Home. Opening About again added another timer. Reloading cleared the leftover intervals.
+
+`setInterval` returns the ID of the timer it started. The returned cleanup function captures that ID so `clearInterval` stops the correct timer. Return the function itself so React can call it later. React calls an existing cleanup before the next setup when dependencies change, and on unmount. About uses `[]`, so switching away from About is what triggers its cleanup during normal use.
 
 The counter's update belongs in the click handler because the click is what causes it. If Strict Mode is enabled at the root, React can run an extra development-only render and an extra effect setup → cleanup → setup sequence to help surface problems.
 
@@ -177,10 +187,11 @@ Tailwind utility classes in JSX go in `className`. The app wrapper uses `min-h-s
 
 ## 8. Compare the effects in the browser
 
-1. Open DevTools Console and reload the page. The heading shows `Number is: 0`, the toggle shows **Off**, and both effects log.
-2. Click **+** twice. The heading shows `1` and then `2`, with no new messages from either effect.
-3. Click **Toggle** to turn it On. **Home** appears and its render log comes before the `[isOn]` effect log. Click **Toggle** again to remove **Home** and see the effect log `off`.
-4. Press Tab to focus either button, then press Enter or Space to activate it.
+1. Open DevTools Console and reload. Home opens first, and App logs its mount and initial page.
+2. Click **+**. The count increases without another page effect log.
+3. Click **Switch to About**. Watch the timer logs in the console.
+4. Click **Switch to Home**. About unmounts and its timer logs stop.
+5. Visit About again. A new interval starts and logs with a new timer ID.
 
 ## React references
 
