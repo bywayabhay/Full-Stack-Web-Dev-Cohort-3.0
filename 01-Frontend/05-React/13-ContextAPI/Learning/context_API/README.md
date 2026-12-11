@@ -84,3 +84,74 @@ In this checkpoint, `TestComponent` places `<NestedComp />` between the opening 
   <NestedComp />
 </Component1>
 ```
+
+### Create and use a Context provider
+
+These steps set up the provider for the existing `TestComponent` example.
+
+1. **Name the files and exports.** Create a `context` folder inside `src`. Name the context file `MyContext.jsx` and its named export `MyStore`. Name the provider file `ContextProvider.jsx` and its named export `ContextProvider`. Match the spelling and capitalization in each import.
+2. **Create and export the context.** In `src/context/MyContext.jsx`, import `createContext` from React and call it outside the component. Export the context so consumers can import the same object.
+3. **Create and export the provider component.** Accept `children` and define the data you want to share. Use `useState` inside the provider if the data needs to change.
+4. **Pass the data as `value` and render `children` inside the provider.** The `value` is what consumers receive. Omitting it causes React's provider warning.
+
+```jsx
+// src/context/MyContext.jsx
+import { createContext } from 'react'
+
+export const MyStore = createContext(null)
+```
+
+```jsx
+// src/context/ContextProvider.jsx
+import { MyStore } from './MyContext.jsx'
+
+export function ContextProvider({ children }) {
+  const message = 'Hello from Context'
+
+  return (
+    <MyStore.Provider value={message}>
+      {children}
+    </MyStore.Provider>
+  )
+}
+```
+
+5. **Wrap the component tree that needs the data.** In `src/main.jsx`, keep the existing `createRoot` and CSS imports, import `ContextProvider`, and wrap `TestComponent` inside it.
+
+```jsx
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import TestComponent from './TestComponent.jsx'
+import { ContextProvider } from './context/ContextProvider.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <ContextProvider>
+    <TestComponent />
+  </ContextProvider>
+)
+```
+
+### Read the shared value
+
+1. **Read the context in the component that needs the data.** Import `useContext` and `MyStore`, then call `useContext(MyStore)` at the top level of `Component4`. React reads the value from the nearest matching provider above it. If there is no matching provider, React returns the default from `createContext` (here, `null`).
+
+```jsx
+// src/components/Component4.jsx
+import { useContext } from 'react'
+import { MyStore } from '../context/MyContext.jsx'
+
+export default function Component4() {
+  const message = useContext(MyStore)
+
+  return <p>Component 4 reads: {message}</p>
+}
+```
+
+2. **Remove the old prop chain.** Have `TestComponent` render `<Component1 />`, then have `Component1`, `Component2`, and `Component3` render `<Component2 />`, `<Component3 />`, and `<Component4 />` respectively. Remove the old `message` parameters and the console logs that used them.
+3. **Verify the result.** Run `npm run dev` and confirm the page shows “Component 4 reads: Hello from Context” and the console has no missing-`value` warning.
+
+### Current checkpoint
+
+`main.jsx` wraps `TestComponent` in `ContextProvider`. The provider shares its `centralVal` state through `MyStore`, and `Component4` reads it with `useContext(MyStore)`. The page displays “Hii I'm from Context Provider.” The intermediate components render their children without forwarding the value.
+
+`MyContext.jsx` exports the context object, and `ContextProvider.jsx` exports the provider component. This keeps the provider compatible with Vite's React Fast Refresh lint rule.
