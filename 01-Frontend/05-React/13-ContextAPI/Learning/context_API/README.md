@@ -13,13 +13,13 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## What I learned about prop drilling
 
-Only `Component4` needs the `message` prop. The component tree is `TestComponents → Component1 → Component2 → Component3 → Component4`. With props, `Component1`, `Component2`, and `Component3` each have to forward the message so it reaches `Component4`. Passing a prop through components that only forward it is called **prop drilling**.
+Only `Component4` needs the `message` prop. The component tree is `TestComponent → Component1 → Component2 → Component3 → Component4`. With props, `Component1`, `Component2`, and `Component3` each have to forward the message so it reaches `Component4`. Passing a prop through components that only forward it is called **prop drilling**.
 
 React Context can let `Component4` read the message directly from a provider higher in the tree.
 
 ### Sharing data and managing shared state
 
-- **DSM (Data Sharing Manager) → React Context API.** A provider makes a value available to its descendants. In this example, put a provider in `TestComponents` and have `Component4` read the message with `useContext`. `Component1`, `Component2`, and `Component3` can render their children without accepting or forwarding `message`.
+- **DSM (Data Sharing Manager) → React Context API.** A provider makes a value available to its descendants. In this example, put a provider in `TestComponent` and have `Component4` read the message with `useContext`. `Component1`, `Component2`, and `Component3` can render their children without accepting or forwarding `message`.
 - **GSM (Global State Manager) → Redux or Zustand.** These libraries provide a shared store for state that multiple parts of an app read and update. For example, a navbar can read the cart count, a product card can add an item, and the cart page can read the items. Each component can select the part of the store it needs.
 
 DSM and GSM are learning shorthand here. Context can also share state and updater functions from `useState` or `useReducer`. Redux and Zustand provide store APIs for organizing state, updating it, and subscribing to changes.
@@ -32,7 +32,7 @@ Each arrow is a prop passed to a child. The first three components forward `mess
 
 ```mermaid
 flowchart TD
-    Test["TestComponents creates message"] -->|message prop| C1["Component1 forwards it"]
+    Test["TestComponent creates message"] -->|message prop| C1["Component1 forwards it"]
     C1 -->|message prop| C2["Component2 forwards it"]
     C2 -->|message prop| C3["Component3 forwards it"]
     C3 -->|message prop| C4["Component4 displays it"]
@@ -44,7 +44,7 @@ Solid arrows show the same component tree. The dotted arrow shows `Component4` r
 
 ```mermaid
 flowchart TD
-    Provider["TestComponents provides message"] --> C1["Component1"]
+    Provider["TestComponent provides message"] --> C1["Component1"]
     C1 --> C2["Component2"]
     C2 --> C3["Component3"]
     C3 --> C4["Component4 displays message"]
@@ -77,7 +77,7 @@ flowchart LR
 
 ### Passing a component as children
 
-In this checkpoint, `TestComponnet` places `<NestedComp />` between the opening and closing `Component1` tags. React makes that JSX available to `Component1` through its `children` prop, and `Component1` decides where to render it.
+In this checkpoint, `TestComponent` places `<NestedComp />` between the opening and closing `Component1` tags. React makes that JSX available to `Component1` through its `children` prop, and `Component1` decides where to render it.
 
 ```jsx
 <Component1>
