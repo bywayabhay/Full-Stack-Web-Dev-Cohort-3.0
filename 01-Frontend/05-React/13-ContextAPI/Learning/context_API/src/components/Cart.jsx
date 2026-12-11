@@ -1,4 +1,8 @@
-export default function Cart({ cartItems }) {
+import { useContext } from 'react'
+import { CartContext } from '../context/CartContext.jsx'
+
+export default function Cart() {
+  const { cartItems } = useContext(CartContext)
   const total = cartItems.reduce((sum, item) => sum + item.price, 0)
 
   return (

@@ -150,8 +150,32 @@ export default function Component4() {
 2. **Remove the old prop chain.** Have `TestComponent` render `<Component1 />`, then have `Component1`, `Component2`, and `Component3` render `<Component2 />`, `<Component3 />`, and `<Component4 />` respectively. Remove the old `message` parameters and the console logs that used them.
 3. **Verify the result.** Run `npm run dev` and confirm the page shows “Component 4 reads: Hello from Context” and the console has no missing-`value` warning.
 
-### Current checkpoint
+### Checkpoint · Reading a value in Component4
 
-`main.jsx` wraps `TestComponent` in `ContextProvider`. The provider shares its `centralVal` state through `MyStore`, and `Component4` reads it with `useContext(MyStore)`. The page displays “Hii I'm from Context Provider.” The intermediate components render their children without forwarding the value.
+At this checkpoint, `main.jsx` wrapped `TestComponent` in `ContextProvider`. The provider shares its `centralVal` state through `MyStore`, and `Component4` reads it with `useContext(MyStore)`. The page displays “Hii I'm from Context Provider.” The intermediate components render their children without forwarding the value.
 
 `MyContext.jsx` exports the context object, and `ContextProvider.jsx` exports the provider component. This keeps the provider compatible with Vite's React Fast Refresh lint rule.
+
+### Current checkpoint · Cart state through Context
+
+`main.jsx` renders `App`. In `App.jsx`, `CartProvider` wraps the storefront. The earlier message-sharing demo is in `TestComponent.jsx`.
+
+- `CartContext.jsx` exports the context created with `createContext(null)`.
+- `CartProvider.jsx` owns `isCartOpen` and `cartItems` with `useState` and shares them and their setters through the provider's `value`.
+- The storefront reads `isCartOpen` to render Home or Cart. `Navbar` changes the selected view, `ProductCard` adds products with `setCartItems`, and `Cart` reads `cartItems` to display the list and total. Product details still use props because they are specific to each card.
+
+```mermaid
+flowchart TD
+    Main["main.jsx renders App"] --> Provider["CartProvider owns cart state"]
+    Provider -->|isCartOpen| View["Storefront chooses Home or Cart"]
+    Provider -->|isCartOpen and setIsCartOpen| Nav["Navbar switches views"]
+    Provider -->|setCartItems| Card["ProductCard adds an item"]
+    Provider -->|cartItems| Cart["Cart renders items and total"]
+```
+
+#### Mistakes I fixed
+
+- **Missing provider value.** `<MyStore.Provider>{children}</MyStore.Provider>` caused a warning because the shared data was missing. Pass `value={centralVal}` and keep rendering `children` inside the provider.
+- **Misspelled component import.** `TestCompoent.jsx` did not match the actual filename. The file, import path, imported name, and rendered tag now use `TestComponent`.
+- **Context and provider exported from the same file.** Vite's React Fast Refresh lint rule flagged the mixed exports. Export the context and provider from their own files.
+- **Unused state setter.** The message demo only reads `centralVal`, so it takes just the first value from `useState`. The cart provider uses both setters because components update both pieces of state.

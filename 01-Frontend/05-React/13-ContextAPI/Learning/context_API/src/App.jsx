@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useContext } from 'react'
+import { CartContext } from './context/CartContext.jsx'
+import { CartProvider } from './context/CartProvider.jsx'
 import Navbar from './components/Navbar.jsx'
 import ProductCard from './components/ProductCard.jsx'
 import Cart from './components/Cart.jsx'
@@ -246,19 +248,16 @@ const products = [
   }
 ]
 
-function App() {
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState([]);
-  console.log("cart items->", cartItems);
-  
+function Storefront() {
+  const { isCartOpen } = useContext(CartContext)
 
   return (
     <div className="store">
-      <Navbar isCartOpen={isCartOpen} setIsCartOpen={setIsCartOpen} />
+      <Navbar />
 
       <main>
         {isCartOpen ? (
-          <Cart cartItems={cartItems}/>
+          <Cart />
         ) : (
           <section className="home-view">
             <h1>Tiny Shop</h1>
@@ -269,7 +268,6 @@ function App() {
                   image={product.image}
                   name={product.title}
                   price={product.price}
-                  setCartItems={setCartItems}
                   product={product}
                 />
               ))}
@@ -281,4 +279,10 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <CartProvider>
+      <Storefront />
+    </CartProvider>
+  )
+}

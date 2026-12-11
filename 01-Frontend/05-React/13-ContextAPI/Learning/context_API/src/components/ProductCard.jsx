@@ -1,10 +1,14 @@
+import { useContext } from 'react'
+import { CartContext } from '../context/CartContext.jsx'
+
 export default function ProductCard({
   image,
   name,
   price,
   product,
-  setCartItems,
 }) {
+  const { setCartItems } = useContext(CartContext)
+
   return (
     <article className="product-card">
       <img
