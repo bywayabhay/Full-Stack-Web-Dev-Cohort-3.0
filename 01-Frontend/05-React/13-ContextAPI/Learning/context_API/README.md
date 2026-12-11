@@ -1,0 +1,86 @@
+# React + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## What I learned about prop drilling
+
+Only `Component4` needs the `message` prop. The component tree is `TestComponents → Component1 → Component2 → Component3 → Component4`. With props, `Component1`, `Component2`, and `Component3` each have to forward the message so it reaches `Component4`. Passing a prop through components that only forward it is called **prop drilling**.
+
+React Context can let `Component4` read the message directly from a provider higher in the tree.
+
+### Sharing data and managing shared state
+
+- **DSM (Data Sharing Manager) → React Context API.** A provider makes a value available to its descendants. In this example, put a provider in `TestComponents` and have `Component4` read the message with `useContext`. `Component1`, `Component2`, and `Component3` can render their children without accepting or forwarding `message`.
+- **GSM (Global State Manager) → Redux or Zustand.** These libraries provide a shared store for state that multiple parts of an app read and update. For example, a navbar can read the cart count, a product card can add an item, and the cart page can read the items. Each component can select the part of the store it needs.
+
+DSM and GSM are learning shorthand here. Context can also share state and updater functions from `useState` or `useReducer`. Redux and Zustand provide store APIs for organizing state, updating it, and subscribing to changes.
+
+### How data moves
+
+#### Prop drilling
+
+Each arrow is a prop passed to a child. The first three components forward `message`, and `Component4` displays it.
+
+```mermaid
+flowchart TD
+    Test["TestComponents creates message"] -->|message prop| C1["Component1 forwards it"]
+    C1 -->|message prop| C2["Component2 forwards it"]
+    C2 -->|message prop| C3["Component3 forwards it"]
+    C3 -->|message prop| C4["Component4 displays it"]
+```
+
+#### DSM · React Context API
+
+Solid arrows show the same component tree. The dotted arrow shows `Component4` reading from Context with `useContext`.
+
+```mermaid
+flowchart TD
+    Provider["TestComponents provides message"] --> C1["Component1"]
+    C1 --> C2["Component2"]
+    C2 --> C3["Component3"]
+    C3 --> C4["Component4 displays message"]
+    Provider -.->|Context value| C4
+```
+
+#### GSM · Redux or Zustand
+
+A product card updates the shared cart store. The navbar and cart page subscribe to the part of the store they need.
+
+```mermaid
+flowchart TD
+    Card["ProductCard"] -->|Add to Cart| Store["Shared cart store"]
+    Store -->|Cart count| Navbar["Navbar"]
+    Store -->|Cart items| Cart["Cart page"]
+```
+
+### Setting up Context
+
+1. **Context object (what I call the store).** Use `createContext()` to create the context. Components use this object to identify which value they want to read. The shared value comes from the provider.
+2. **Provider.** Create a provider component that owns or receives the data to share, passes that data as its context `value`, and renders its `children` inside the provider.
+3. **Consumer.** A component under the provider calls `useContext(MyContext)` to read the value from the nearest matching provider above it. In this example, `Component4` can read `message` while `Component1`, `Component2`, and `Component3` just render their children.
+
+```mermaid
+flowchart LR
+    Context["createContext creates MyContext"] --> Provider["Provider supplies the value"]
+    Provider --> Tree["Component1 → Component2 → Component3 → Component4"]
+    Tree -.-> Reader["Component4 reads it with useContext"]
+```
+
+### Passing a component as children
+
+In this checkpoint, `TestComponnet` places `<NestedComp />` between the opening and closing `Component1` tags. React makes that JSX available to `Component1` through its `children` prop, and `Component1` decides where to render it.
+
+```jsx
+<Component1>
+  <NestedComp />
+</Component1>
+```
