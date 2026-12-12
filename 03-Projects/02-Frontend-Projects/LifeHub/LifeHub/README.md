@@ -21,6 +21,13 @@ npm run dev
 
 Use `npm run lint` to check the source and `npm run build` to create a production build.
 
+## Task list practice checklist
+
+1. Map over `tasks` in `Tasks.jsx`. Pass each record to `<TaskCard key={task.id} task={task} />`.
+2. Use `task.completed ? "Done" : "Open"` for the status. Show “No tasks yet.” when `tasks.length` is zero.
+3. In `Dashboard.jsx`, use `tasks.length` for the total and `tasks.filter(task => task.completed).length` for the completed count.
+4. Open the Tasks page and inspect the browser console for React warnings about missing or duplicate keys.
+
 ## Try the shared task data
 
 Open Dashboard and note the two counts. Go to Tasks to see the records behind them. Change a task’s `completed` value in `src/data/seed.js` and refresh. Its badge and the Dashboard’s completed count should both reflect the change.
