@@ -1,7 +1,8 @@
 import StatCard from "./StatCard.jsx";
 
-export default function Dashboard() {
-  // console.log(`Dashboard rendering...`);
+export default function Dashboard({tasks}) {
+  const totalTask = tasks.length;
+  const completedTask = tasks.filter((task) => task.completed).length;
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-10 text-white sm:py-16">
@@ -23,13 +24,13 @@ export default function Dashboard() {
       </header>
 
       <div className="mt-4 grid max-w-md gap-5 sm:grid-cols-2">
-          <StatCard label="Tasks" value={2}>
+          <StatCard label="Tasks" value={totalTask}>
             <p className="mt-2 text-sm text-gray-400">
               Total tasks created
             </p>
           </StatCard>
 
-          <StatCard label="Completed" value={1}>
+          <StatCard label="Completed" value={completedTask}>
             <p className="mt-2 text-sm text-gray-400">
               Successfully completed
             </p>
