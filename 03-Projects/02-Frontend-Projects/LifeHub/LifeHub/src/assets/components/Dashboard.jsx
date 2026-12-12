@@ -1,6 +1,6 @@
 import StatCard from "./StatCard.jsx";
 
-export default function Dashboard({tasks}) {
+export default function Dashboard({ tasks }) {
   const totalTask = tasks.length;
   const completedTask = tasks.filter((task) => task.completed).length;
 

@@ -2,11 +2,10 @@ import { useState } from "react";
 import Dashboard from "./assets/components/Dashboard.jsx";
 import Navbar from "./assets/components/Navbar.jsx";
 import Tasks from "./assets/components/Tasks.jsx";
-import { seedTasks } from "./data/seed.js";
 
 export default function App() {
   const [isTasksPageVisible, setIsTasksPageVisible] = useState(false);
-  const [tasks] = useState(seedTasks);
+  const [tasks, setTasks] = useState([]);
   return (
     <div className="min-h-screen bg-black">
       <Navbar
@@ -15,7 +14,7 @@ export default function App() {
       />
 
       {isTasksPageVisible ? (
-        <Tasks tasks={tasks} />
+        <Tasks tasks={tasks} setTasks={setTasks} />
       ) : (
         <Dashboard tasks={tasks} />
       )}
