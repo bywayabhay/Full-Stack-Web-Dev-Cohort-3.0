@@ -1,6 +1,6 @@
 import StatCard from "./StatCard.jsx";
 
-export default function Dashboard({ visits, setVisits }) {
+export default function Dashboard() {
   // console.log(`Dashboard rendering...`);
 
   return (
@@ -35,38 +35,6 @@ export default function Dashboard({ visits, setVisits }) {
             </p>
           </StatCard>
         </div>
-
-      <section
-        className="mt-10 border-t border-white/20 pt-6"
-        aria-labelledby="focus-starts"
-      >
-        <h2 id="focus-starts" className="text-xl font-bold">
-          Focus starts
-        </h2>
-        <p
-          className="mt-2 text-4xl font-black text-violet-300"
-          aria-live="polite"
-        >
-          {visits}
-        </p>
-
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => setVisits((prev) => prev + 1)}
-            className="cursor-pointer rounded-lg bg-violet-300 px-4 py-2 font-bold text-black hover:bg-violet-200"
-          >
-            Increment
-          </button>
-          <button
-            type="button"
-            onClick={() => setVisits(0)}
-            className="cursor-pointer rounded-lg border-2 border-violet-300 px-4 py-2 font-bold text-violet-300 hover:bg-violet-300/15"
-          >
-            Reset
-          </button>
-        </div>
-      </section>
     </main>
   );
 }
